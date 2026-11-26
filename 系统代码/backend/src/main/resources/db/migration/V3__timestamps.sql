@@ -1,0 +1,12 @@
+DELIMITER $$
+CREATE TRIGGER store_updated_timestamp BEFORE UPDATE ON store FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER employee_updated_timestamp BEFORE UPDATE ON employee FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER customer_updated_timestamp BEFORE UPDATE ON customer FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER equip_category_updated_timestamp BEFORE UPDATE ON equip_category FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER equipment_updated_timestamp BEFORE UPDATE ON equipment FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER purchase_order_updated_timestamp BEFORE UPDATE ON purchase_order FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER contract_updated_timestamp BEFORE UPDATE ON contract FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER contract_item_updated_timestamp BEFORE UPDATE ON contract_item FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER maint_order_updated_timestamp BEFORE UPDATE ON maint_order FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+CREATE TRIGGER contractor_updated_timestamp BEFORE UPDATE ON contractor FOR EACH ROW BEGIN SET NEW.updated_at=CURRENT_TIMESTAMP; END$$
+DELIMITER ;

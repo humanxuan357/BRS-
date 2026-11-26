@@ -1,0 +1,15 @@
+**/node_modules/
+**/dist/
+**/target/
+**/.local/
+**/.tools/
+**/.env
+**/.env.*
+!**/.env.example
+**/project.private.config.json
+**/*.local.json
+**/*.log
+**/*.jar
+**/*.zip
+**/backups/
+**/reports/

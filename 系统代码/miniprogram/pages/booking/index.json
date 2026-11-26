@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "预约雪上装备",
+  "usingComponents": {
+    "bsr-calendar": "/components/calendar/index"
+  }
+}

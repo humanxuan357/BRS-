@@ -1,0 +1,47 @@
+name: bsr-system
+services:
+ db:
+  image: mysql:8.0
+  command: ["--character-set-server=utf8mb4","--collation-server=utf8mb4_unicode_ci","--default-time-zone=+08:00","--log-bin=mysql-bin","--log-bin-trust-function-creators=1","--binlog-expire-logs-seconds=604800"]
+  environment:
+   MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Generate .env first}
+   MYSQL_DATABASE: bsr_system
+   MYSQL_USER: bsr_migrate
+   MYSQL_PASSWORD: ${DB_MIGRATION_PASSWORD:?Generate .env first}
+   BSR_APP_PASSWORD: ${DB_PASSWORD:?Generate .env first}
+   TZ: Asia/Shanghai
+  volumes:
+   - mysql-data:/var/lib/mysql
+   - ./deploy/init-app-user.sh:/docker-entrypoint-initdb.d/10-app-user.sh:ro
+  healthcheck:
+   test: ["CMD-SHELL","MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -u root --silent"]
+   interval: 10s
+   timeout: 5s
+   retries: 20
+  restart: unless-stopped
+ backend:
+  build: ./backend
+  environment:
+   DB_URL: jdbc:mysql://db:3306/bsr_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+   DB_USER: bsr_app
+   DB_PASSWORD: ${DB_PASSWORD:?Generate .env first}
+   DB_MIGRATION_USER: bsr_migrate
+   DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Generate .env first}
+   BSR_ADMIN_PASSWORD: ${BSR_ADMIN_PASSWORD:?Generate .env first}
+   BSR_DEMO: ${BSR_DEMO:-false}
+   COOKIE_SECURE: ${COOKIE_SECURE:-false}
+   TZ: Asia/Shanghai
+   JAVA_TOOL_OPTIONS: "-Xms128m -Xmx768m"
+  depends_on:
+   db:
+    condition: service_healthy
+  restart: unless-stopped
+ frontend:
+  build: ./frontend
+  ports:
+   - "80:80"
+  depends_on:
+   - backend
+  restart: unless-stopped
+volumes:
+ mysql-data:

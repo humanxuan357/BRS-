@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+.env
+.tools/
+.local/
+*.log
+*.db
+backups/
+reports/
+!.env.example

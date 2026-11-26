@@ -1,0 +1,1 @@
+.equipment-page{padding-bottom:240rpx}.basket{position:fixed;bottom:0;left:0;right:0;padding:20rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14rpx;align-items:center;background:#112940;border-top:1rpx solid #35516b;z-index:5}.basket button{width:100%;padding:20rpx 24rpx;font-size:25rpx;text-align:center}

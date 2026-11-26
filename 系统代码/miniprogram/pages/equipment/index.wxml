@@ -1,0 +1,16 @@
+<view class="page equipment-page">
+  <view class="eyebrow">FIND YOUR GEAR</view><view class="title">雪上装备</view>
+  <view class="subtitle">先看看心仪的装备，预约时再按门店、时间与技能挑选。</view>
+  <view class="grid2"><picker range="{{stores}}" range-key="store_name" value="{{storeIndex}}" bindchange="store"><view class="picker">{{stores[storeIndex].store_name||'选择门店'}} ▾</view></picker><picker range="{{categories}}" value="{{categoryIndex}}" bindchange="category"><view class="picker">{{categories[categoryIndex]}} ▾</view></picker></view>
+  <input class="input spaced" value="{{search}}" bindinput="search" placeholder="搜索装备或库存编号"/>
+  <view wx:if="{{busy}}" class="loading">正在准备装备…</view>
+  <view wx:if="{{error}}" class="error">{{error}}<button class="ghost" bindtap="load">重新加载</button></view>
+  <view wx:for="{{shown}}" wx:key="equipment_id" class="card spaced">
+    <view class="muted small">{{item.category}} · #{{item.equipment_id}}</view><view class="name">{{item.equipment_name}}</view>
+    <view><text class="pill">{{item.skill}}</text><text class="pill">{{item.store}}</text></view>
+    <view class="muted small">{{item.description}}</view>
+    <view class="spaced"><text class="price">¥{{item.price}}</text><text class="muted"> /天</text></view>
+  </view>
+  <view wx:if="{{!busy&&!shown.length&&!error}}" class="empty">暂时没有符合条件的可租装备<view>试试其他门店或类别</view></view>
+  <view class="basket"><view class="muted small">选好门店与时间，开启雪上旅程。</view><button class="primary" style="width:100%;" bindtap="book">开始预约 →</button></view>
+</view>

@@ -1,0 +1,1 @@
+.avatar{width:100rpx;height:100rpx;background:#264961;border:1rpx solid #4c758a;border-radius:28rpx;display:flex;justify-content:center;align-items:center;font-size:27rpx;padding:10rpx;overflow:hidden}.menu button{padding:20rpx 0;border-bottom:1rpx solid #29455b;width:100%}

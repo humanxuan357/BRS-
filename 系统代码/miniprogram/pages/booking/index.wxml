@@ -1,0 +1,62 @@
+<view class="page booking-page">
+  <view class="eyebrow">PLAN YOUR SNOW DAY</view>
+  <view class="title">为下一场雪做好准备</view>
+  <view class="booking-intro"><view class="subtitle">选好门店与时间，再挑选适合你的雪上装备。</view><button class="ghost" bindtap="draftPanel">草稿 {{drafts.length}}</button></view>
+  <view wx:if="{{showDrafts}}" class="card">
+    <view wx:if="{{!drafts.length}}" class="muted">还没有预约草稿</view>
+    <view wx:for="{{drafts}}" wx:key="requestId" class="split">
+      <view class="muted">{{item.startDate||'未选日期'}} · {{item.ids.length}}件 {{item.pending?'· 结果待核对':''}}</view>
+      <view class="row"><button class="ghost" data-id="{{item.requestId}}" bindtap="editDraft" disabled="{{pending}}">继续填写</button><button wx:if="{{!item.pending}}" class="ghost" data-id="{{item.requestId}}" bindtap="deleteDraft" disabled="{{pending}}">删除草稿</button></view>
+    </view>
+  </view>
+  <view wx:if="{{busy}}" class="loading">正在准备你的雪上旅程…</view>
+  <view wx:if="{{pending}}" class="notice spaced">上次提交结果待核对。原申请已保留，请重试原申请，或在我的订单中核对。</view>
+  <block wx:if="{{!pending}}">
+    <view class="card">
+      <view class="section-title">1 · 选择预约门店</view>
+      <picker disabled="{{saving}}" range="{{stores}}" range-key="store_name" value="{{storeIndex}}" bindchange="store"><view class="picker">{{stores[storeIndex].store_name||'请选择预约门店'}} ▾</view></picker>
+      <view wx:if="{{storeReady}}" class="muted small centered spaced">营业时间 {{stores[storeIndex].open_time}} — {{stores[storeIndex].close_time}}</view>
+    </view>
+    <view wx:if="{{storeReady}}" class="card">
+      <view class="section-title">2 · 选择起始时间</view>
+      <bsr-calendar id="booking-start-calendar" min="{{days[0]}}" max="{{days[days.length-1]}}" selected="{{startDate}}" restricted="{{true}}" allowed="{{days}}" bind:pick="startDay"/>
+      <view wx:if="{{!days.length}}" class="notice">该门店暂时没有开放的预约时段，请换一家门店或稍后再试。</view>
+      <picker-view wx:if="{{startDate}}" class="time-wheel" value="{{startValue}}" data-kind="start" bindchange="wheel" indicator-style="height:44px;background:rgba(120,219,234,.08)">
+        <picker-view-column><view wx:for="{{hours}}" wx:key="*this" class="time-option">{{item}} 时</view></picker-view-column>
+        <picker-view-column><view wx:for="{{minutes}}" wx:key="*this" class="time-option">{{item}} 分</view></picker-view-column>
+      </picker-view>
+      <view wx:if="{{startDate&&!start}}" class="error">这个时段尚未开放或名额已满，请选择其他时间。</view>
+    </view>
+    <view wx:if="{{start}}" class="card">
+      <view class="section-title">3 · 选择归还时间</view>
+      <bsr-calendar id="booking-return-calendar" min="{{startDate}}" max="{{endMax}}" selected="{{endDate}}" bind:pick="endDay"/>
+      <picker-view wx:if="{{endDate}}" class="time-wheel" value="{{endValue}}" data-kind="end" bindchange="wheel" indicator-style="height:44px;background:rgba(120,219,234,.08)">
+        <picker-view-column><view wx:for="{{hours}}" wx:key="*this" class="time-option">{{item}} 时</view></picker-view-column>
+        <picker-view-column><view wx:for="{{minutes}}" wx:key="*this" class="time-option">{{item}} 分</view></picker-view-column>
+      </picker-view>
+      <view wx:if="{{endDate&&!end}}" class="error">归还须晚于起始时间，并在门店营业时间内。</view>
+    </view>
+    <view wx:if="{{periodReady}}" class="card">
+      <view class="section-title">4 · 选择本次滑雪技能</view>
+      <picker disabled="{{saving}}" range="{{skills}}" range-key="skill_name" value="{{skillIndex}}" bindchange="skill"><view class="picker">{{skills[skillIndex].skill_name||'请选择本次技能'}} ▾</view></picker>
+    </view>
+    <view wx:if="{{!choicesReady}}" class="notice">完成门店、起始时间、归还时间及技能选择后，即可挑选可预约的装备。</view>
+  </block>
+  <view wx:if="{{choicesReady}}" class="card spaced">
+    <view class="section-title">{{pending?'原申请装备':'5 · 选择可预约的装备'}}</view>
+    <view class="muted small centered">已选 {{ids.length}} 件{{pending?'':' · 含所选技能装备与通用配件'}}</view>
+    <view wx:for="{{equipment}}" wx:key="equipment_id" class="row equip {{item.selected?'picked':''}}" data-id="{{item.equipment_id}}" bindtap="toggle">
+      <view class="grow"><view>{{item.equipment_name}}</view><view class="muted small">#{{item.equipment_id}} · {{item.skill}}<text wx:if="{{item.price}}"> · ¥{{item.price}}/天</text></view></view>
+      <view class="check {{item.selected?'checked':''}}">{{item.selected?'✓':''}}</view>
+    </view>
+    <view wx:if="{{!equipment.length}}" class="empty">该门店暂时没有符合所选条件的可预约装备，请调整门店或技能。</view>
+  </view>
+  <view wx:if="{{start&&end}}" class="notice spaced centered">{{start}}<view>至 {{end}}</view><view>计费 {{rentDays}} 天，不足一天按一天计。</view></view>
+  <view wx:if="{{quote}}" class="card spaced"><view class="row"><text>预估租金</text><text class="price">¥{{quote.totalText}}</text></view><view class="muted small spaced">押金及积分优惠由门店到店核实。</view></view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view class="booking-actions spaced">
+    <button class="secondary" style="width:100%;" bindtap="quote" loading="{{busy}}" disabled="{{busy||saving||pending||!ids.length||!choicesReady}}">计算并核对报价</button>
+    <button class="primary" style="width:100%;" bindtap="submit" loading="{{saving}}" disabled="{{busy||saving||(!pending&&!quote)}}">{{pending?'重试原申请':'提交预约申请'}}</button>
+    <button class="ghost draft-action" style="width:100%;" bindtap="save" disabled="{{saving||busy}}">保存预约草稿</button>
+  </view>
+</view>
